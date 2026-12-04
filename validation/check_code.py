@@ -88,7 +88,7 @@ def bundle_react(files):
                 for file in (project / "build").iterdir()}
 
 
-def run_page(code, steps="", files=None, ignore="", react=False):
+def run_page(code, steps="", files=None, ignore="", react=False, spa=False):
     """Load an HTML page in headless Chromium, perform scripted steps, return log lines.
     steps: 'click SEL | fill SEL text | press SEL Key | wait 50 | print SEL | reload'."""
     from playwright.sync_api import sync_playwright
@@ -105,6 +105,9 @@ def run_page(code, steps="", files=None, ignore="", react=False):
     served = dict(files or {})
     if react:
         built = bundle_react(served)
+        for name, source in (files or {}).items():
+            if name.startswith("public/"):
+                served.setdefault(name.removeprefix("public/"), source)
         served["src/main.jsx"] = built["main.js"]
         if "main.css" in built:
             served["main.css"] = built["main.css"]
@@ -118,12 +121,15 @@ def run_page(code, steps="", files=None, ignore="", react=False):
                 self.send_response(204)
                 self.end_headers()
                 return
+            if spa and name not in served and "text/html" in self.headers.get("Accept", ""):
+                name = "index.html"
             if name not in served:
                 self.send_response(404)
                 self.end_headers()
                 return
             kind = ("text/html" if name.endswith(".html") else
-                    "text/css" if name.endswith(".css") else "text/javascript")
+                    "text/css" if name.endswith(".css") else
+                    "application/json" if name.endswith(".json") else "text/javascript")
             data = served[name].encode()
             self.send_response(200)
             self.send_header("Content-Type", kind + "; charset=utf-8")
@@ -167,7 +173,7 @@ def run_page(code, steps="", files=None, ignore="", react=False):
     if react:
         drop.append("Download the React DevTools")
     try:
-        page.goto(origin + "/index.html")
+        page.goto(origin + ("/" if react else "/index.html"))
         page.wait_for_timeout(60)
         for raw in [part.strip() for part in steps.split("|") if part.strip()]:
             perform(raw)
@@ -212,6 +218,16 @@ def merged_bundle(bundles, name):
     return merged
 
 
+def shared_mock_source(meta):
+    source = meta.get("mock-source")
+    if not source:
+        return None
+    _, text = load_source(ROOT / "content" / "student" / source)
+    _, body = parse_front_matter(text)
+    return next((b["code"] for b in walk(parse_blocks(body))
+                 if b["t"] == "code" and b["attrs"].get("file") == "mock-server.mjs"), None)
+
+
 def norm(s):
     return "\n".join(l.rstrip() for l in s.strip().split("\n"))
 
@@ -245,7 +261,7 @@ def check_dir(path):
     if meta.get("kind") == "instructor" and sib.exists():
         # keys share the mock server and bundles (http.js, ...) defined in the student sheet
         _, st_text = load_source(sib)
-        _, st_body = parse_front_matter(st_text)
+        student_meta, st_body = parse_front_matter(st_text)
         for _bs, _i, _b in sequence(parse_blocks(st_body)):
             if _b["t"] != "code":
                 continue
@@ -254,6 +270,10 @@ def check_dir(path):
                     bundles.setdefault(_name.strip(), {}).setdefault(_b["attrs"]["file"], _b["code"])
             if mock_src is None and _b["attrs"].get("file") == "mock-server.mjs":
                 mock_src = _b["code"]
+        if mock_src is None:
+            mock_src = shared_mock_source(student_meta)
+    if mock_src is None:
+        mock_src = shared_mock_source(meta)
 
     for bs, i, b in sequence(flat):
         if b["t"] != "code" or b["lang"] == "diagram":
@@ -310,7 +330,7 @@ def check_dir(path):
                     ensure_mock(mock_src)
                 logs = run_page(code, b["attrs"].get("steps", ""),
                                 merged_bundle(bundles, b["attrs"].get("bundle")),
-                                b["attrs"].get("ignore", ""), "react" in flags)
+                                b["attrs"].get("ignore", ""), "react" in flags, "spa" in flags)
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{where}: page run failed: {str(e).splitlines()[0]}")
                 continue

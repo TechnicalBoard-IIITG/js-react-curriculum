@@ -20,7 +20,7 @@ Legend: [x] done and validated, [ ] to do.
 - [x] 04 Asynchronous JavaScript and APIs / [x] key (all fetch examples run against the sheet's own mock-server.mjs; reference projects emitted as runnable folders with the shared toolkit)
 - [x] 05 React Fundamentals and Components / [x] key and five reference applications
 - [x] 06 React State, Events, and Forms / [x] key and five reference applications
-- [ ] 07 React Effects and API Integration / [ ] key
+- [x] 07 React Effects and API Integration / [x] key and five reference applications
 - [ ] 08 React Router and Multi-page Applications / [ ] key
 - [ ] 09 Folder Structure, Custom Hooks, and Clean Code (includes the worked multi-file clean-architecture example) / [ ] key
 - [ ] 10 State Management and Application Patterns / [ ] key
