@@ -234,7 +234,7 @@ console.log(total);
 
 #### E1. Transaction summary
 
-**Problem.** Write `summarize(transactions)`. Each transaction is `{ category, amountCents }`. Return an array of `{ category, totalCents, count, sharePercent }`, sorted by `totalCents` descending (ties: alphabetical by category). `sharePercent` is the category's share of the grand total rounded to one decimal place.
+**Problem.** Write `summarize(transactions)`. Each transaction is `{ category, amountCents }`. Return objects with `category`, `totalCents`, `count`, and `sharePercent`, sorted by `totalCents` descending (ties: alphabetical by category). `sharePercent` is the category's share of the grand total rounded to one decimal place.
 
 **Acceptance criteria.**
 

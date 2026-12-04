@@ -19,7 +19,7 @@ Legend: [x] done and validated, [ ] to do.
 - [x] 03 DOM, Events, and Browser Storage / [x] key (every example page run in headless Chromium; reference apps emitted as runnable folders)
 - [x] 04 Asynchronous JavaScript and APIs / [x] key (all fetch examples run against the sheet's own mock-server.mjs; reference projects emitted as runnable folders with the shared toolkit)
 - [x] 05 React Fundamentals and Components / [x] key and five reference applications
-- [ ] 06 React State, Events, and Forms / [ ] key
+- [x] 06 React State, Events, and Forms / [x] key and five reference applications
 - [ ] 07 React Effects and API Integration / [ ] key
 - [ ] 08 React Router and Multi-page Applications / [ ] key
 - [ ] 09 Folder Structure, Custom Hooks, and Clean Code (includes the worked multi-file clean-architecture example) / [ ] key

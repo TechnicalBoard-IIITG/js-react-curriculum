@@ -122,7 +122,7 @@ Write each function from scratch. Do not copy code from the sheet; use it for id
 
 **Acceptance criteria.**
 
-- `fizzBuzz(15)` prints 15 lines; line 3 is `Fizz`, line 5 is `Buzz`, line 15 is `FizzBuzz`, line 7 is `7`.
+- `fizzBuzz(15)` prints 15 rows. Check rows 3, 5, 7, and 15 for `Fizz`, `Buzz`, `7`, and `FizzBuzz` respectively.
 - `fizzBuzz(0)` prints nothing.
 
 **Hint.** Test the "both" case *first*. Why does order matter in an `if / else if` chain?

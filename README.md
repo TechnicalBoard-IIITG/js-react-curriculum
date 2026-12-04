@@ -4,7 +4,7 @@ A small Python-based publishing pipeline for turning Markdown lesson files into 
 
 The idea is simple: **write the material in Markdown, run the build, and let the scripts handle layout, checks, PDFs, and ZIP packages.** You do not need to manually format each PDF.
 
-Student sheets 01 to 05 and their instructor keys are available in `dist/`. `STATUS.md` tracks the remaining sheets.
+Student sheets 01 to 06 and their instructor keys are available in `dist/`. `STATUS.md` tracks the remaining sheets.
 
 ## What it produces
 
