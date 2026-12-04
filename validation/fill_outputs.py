@@ -31,7 +31,7 @@ for m in FENCE.finditer(_sheet_text):
         for _n in attrs["bundle"].split(","):
             bundles.setdefault(_n.strip(), {})[attrs["file"]] = m.group(3)
 
-pat = re.compile(r"(```(js|html)([^\n]*)\n)((?:(?!```).)*)(```\n\n```output\n)TBD\n(```)", re.S)
+pat = re.compile(r"(```(jsx|js|html)([^\n]*)\n)((?:(?!```).)*)(```\n\n```output\n)TBD\n(```)", re.S)
 def repl(m):
     head, lang, info, code, mid, end = m.groups()
     attrs, flags = parse_attrs(info)
@@ -39,7 +39,10 @@ def repl(m):
     name = attrs.get("file", "?")
     if "mock" in flags:
         cc.ensure_mock(MOCK_SRC)
-    if lang == "js" and "run" in flags:
+    if lang in ("js", "jsx") and "vitest" in flags:
+        out = cc.run_vitest(code, files)
+        print(f"--- {name} (Vitest)\n{out}")
+    elif lang == "js" and "run" in flags:
         rc, out, err = cc.run_node(code, files)
         out = out.rstrip("\n")
         print(f"--- {name} (node exit {rc})\n{out}" + (f"\nSTDERR: {err[:300]}" if rc else ""))

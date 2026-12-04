@@ -65,6 +65,37 @@ def run_node(code, files=None):
     return r.returncode, r.stdout, r.stderr
 
 
+def run_vitest(code, files):
+    npm_paths = [ROOT / "node_modules"]
+    npm_paths.extend(Path(entry) for entry in os.environ.get("NODE_PATH", "").split(os.pathsep)
+                     if entry)
+    runner = next((p / "vitest/vitest.mjs" for p in npm_paths
+                   if (p / "vitest/vitest.mjs").is_file()), None)
+    if runner is None:
+        raise RuntimeError("Vitest is missing from node_modules and NODE_PATH")
+    with tempfile.TemporaryDirectory(prefix="curriculum-vitest-", dir=runner.parents[2]) as d:
+        project = Path(d)
+        for name, source in files.items():
+            target = project / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(source, encoding="utf-8")
+        (project / "example.test.jsx").write_text(code, encoding="utf-8")
+        report = project / "result.json"
+        result = subprocess.run(
+            ["node", str(runner), "run", "example.test.jsx", "--environment=jsdom",
+             "--reporter=json", f"--outputFile={report}"],
+            cwd=project, capture_output=True, encoding="utf-8", timeout=30,
+        )
+        if result.returncode or not report.exists():
+            details = report.read_text(encoding="utf-8") if report.exists() else result.stderr
+            raise RuntimeError(f"Vitest failed: {details or result.stdout}")
+        data = json.loads(report.read_text(encoding="utf-8"))
+        tests = [test for file in data["testResults"] for test in file["assertionResults"]]
+        if not tests or any(test["status"] != "passed" for test in tests):
+            raise RuntimeError("Expected at least one passing Vitest test and no skipped tests")
+        return "\n".join(f"PASS {test['fullName']}" for test in tests)
+
+
 
 _PW = {}
 
@@ -168,6 +199,8 @@ def run_page(code, steps="", files=None, ignore="", react=False, spa=False):
             page.go_back()
         elif cmd == "eval":
             logs.append(str(page.evaluate(rest)))
+        elif cmd == "exec":
+            page.evaluate(rest)
         else:
             raise ValueError(f"unknown step {raw!r}")
         page.wait_for_timeout(40)
@@ -304,7 +337,19 @@ def check_dir(path):
             if not ok:
                 errors.append(f"{where}: syntax error: {' | '.join(msg)}")
                 continue
-            if "run" in flags:
+            if "vitest" in flags:
+                stats["run"] += 1
+                try:
+                    out = run_vitest(code, merged_bundle(bundles, b["attrs"].get("bundle")))
+                except Exception as e:  # noqa: BLE001
+                    errors.append(f"{where}: {e}")
+                    continue
+                nxt = bs[i + 1] if i + 1 < len(bs) else None
+                if not (nxt and nxt["t"] == "code" and nxt["lang"] == "output"):
+                    errors.append(f"{where}: `vitest` block requires a following output block")
+                elif norm(out) != norm(nxt["code"]):
+                    errors.append(f"{where}: OUTPUT MISMATCH\n--- expected\n{nxt['code']}\n--- actual\n{out}")
+            elif "run" in flags:
                 stats["run"] += 1
                 if "mock" in flags:
                     ensure_mock(mock_src)

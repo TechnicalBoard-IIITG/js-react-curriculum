@@ -22,7 +22,7 @@ Legend: [x] done and validated, [ ] to do.
 - [x] 06 React State, Events, and Forms / [x] key and five reference applications
 - [x] 07 React Effects and API Integration / [x] key and five reference applications
 - [x] 08 React Router and Multi-page Applications / [x] key and five reference applications
-- [ ] 09 Folder Structure, Custom Hooks, and Clean Code (includes the worked multi-file clean-architecture example) / [ ] key
+- [x] 09 Folder Structure, Custom Hooks, and Clean Code (includes the worked multi-file clean-architecture example) / [x] key and five reference applications
 - [ ] 10 State Management and Application Patterns / [ ] key
 - [ ] 11 Debugging, Testing, and Accessibility / [ ] key
 - [ ] 12 Git, Deployment, and Independent Projects / [ ] key
