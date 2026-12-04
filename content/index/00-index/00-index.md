@@ -20,7 +20,7 @@ goals:
 This curriculum takes you from your first line of JavaScript to a deployed React application that you designed yourself. It assumes you already know HTML and CSS and have built a portfolio page. It is organised as **twelve sheets** (PDF files). Each sheet teaches one topic in depth, with explanations, tested code, execution traces, common mistakes, exercises, and five mini projects.
 
 ::: note Sheets may be released in batches
-This release includes student sheets 01 to 10. The table below also shows the planned sequence for sheets 11 to 12. Work through the available sheets in order.
+This release includes student sheets 01 to 11. The table below also shows the planned sequence for sheets 12 to 12. Work through the available sheets in order.
 :::
 
 ## The twelve sheets and the order to read them

@@ -4,7 +4,7 @@ Each reference is a self-contained module followed by tests that exercise the ac
 
 ## Project 1: Student marks analyzer
 
-```js file="analyzer.js" run
+```js file="analyzer.mjs" run emit
 const round2 = (x) => Math.round(x * 100) / 100;
 
 function average(numbers) {
@@ -70,7 +70,7 @@ A B F
 
 ## Project 2: Product inventory manager
 
-```js file="inventory.js" run
+```js file="inventory.mjs" run emit
 function formatMoney(cents) {
   const dollars = Math.floor(cents / 100);
   const rest = cents % 100;
@@ -167,7 +167,7 @@ Error: Product id 1 already exists
 
 ## Project 3: Expense analytics calculator
 
-```js file="expenses.js" run
+```js file="expenses.mjs" run emit
 const round1 = (x) => Math.round(x * 10) / 10;
 const money = (cents) => `$${(cents / 100).toFixed(2)}`;
 
@@ -242,7 +242,7 @@ March rent, Groceries
 
 ## Project 4: Library management system
 
-```js file="library.js" run
+```js file="library.mjs" run emit
 const DUE_DAYS = 14;
 
 function availableCopies(state, bookId) {
@@ -347,7 +347,7 @@ Error: That book was not borrowed by that member
 
 ## Project 5: Contact manager with search and filter
 
-```js file="contacts.js" run
+```js file="contacts.mjs" run emit
 function validateContact(data) {
   const problems = [];
   if (!data.name || data.name.trim() === "") problems.push("Name is required");

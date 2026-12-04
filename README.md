@@ -4,7 +4,7 @@ A small Python-based publishing pipeline for turning Markdown lesson files into 
 
 The idea is simple: **write the material in Markdown, run the build, and let the scripts handle layout, checks, PDFs, and ZIP packages.** You do not need to manually format each PDF.
 
-Student sheets 01 to 10 and their instructor keys are available in `dist/`. `STATUS.md` tracks the remaining sheets.
+Student sheets 01 to 11 and their instructor keys are available in `dist/`. `STATUS.md` tracks the remaining sheets.
 
 ## What it produces
 
@@ -30,8 +30,9 @@ The exact files depend on which source folders exist. Student PDFs contain assig
 
 - Python 3.10 or newer
 - Python packages: `reportlab`, `pygments`, `pdfplumber`, and `playwright`
-- Node.js 18 or newer, for running JavaScript examples
-- `esbuild`, React 19.2.5, and React DOM 19.2.5 for validation
+- Node.js 24 and npm for validation of the full set
+- `esbuild`, React 19.2.5, React DOM 19.2.5, React Router 7.18.7, Vitest, jsdom, and Testing Library for the examples
+- Git for the local repository exercises in Sheet 12
 - Fonts used by the PDF theme (Liberation Sans/Serif and DejaVu Sans Mono/Sans)
 
 Install the Python packages:
@@ -39,7 +40,7 @@ Install the Python packages:
 ```bash
 python -m pip install reportlab pygments pdfplumber playwright
 python -m playwright install chromium
-npm install --no-save esbuild react@19.2.5 react-dom@19.2.5 react-router@7.18.7
+npm install --no-save esbuild react@19.2.5 react-dom@19.2.5 react-router@7.18.7 vitest@5.1.2 jsdom@31.0.1 @testing-library/react@16.3.3 @testing-library/dom@10.4.1 @testing-library/user-event@14.6.1
 ```
 
 Check that Python and Node are available:
@@ -200,7 +201,7 @@ Fenced code blocks can include attributes such as `file="example.js"` and flags 
 - `nocheck` — skip the applicable code-validation steps for that block. Use sparingly and deliberately.
 - `bad`, `good`, and `throws` — presentation/validation flags used by the curriculum engine for examples with different intent. Check existing source examples before using them.
 
-The validator uses esbuild to check JavaScript and JSX, Node for `run` blocks and headless Chromium for `html page` blocks. React page examples use `page react` and a bundle containing `src/main.jsx`. Instructor bundles can supply their own Vite `package.json`. The emitter skips bundles marked `noemit`.
+The validator uses esbuild to check JavaScript and JSX, Node for `run` blocks, headless Chromium for `html page` blocks, and Vitest with jsdom for `vitest` blocks. React page examples use `page react` and a bundle containing `src/main.jsx`. Instructor bundles can supply their own npm scripts and dependencies in `package.json`. The emitter skips blocks marked `noemit`.
 
 ### Output blocks
 
@@ -260,6 +261,7 @@ Because this is a custom parser—not a full Markdown implementation—check exi
 - The parser supports a defined Markdown subset and custom syntax; it is not a universal Markdown-to-PDF converter.
 - Automated browser checks cover Chromium. They compare scripted outputs and interactions using local fixtures and the Sheet 04 mock server.
 - Sheet 08 uses React Router 7.18.7 in declarative mode. The browser harness tests deep-link reloads with an HTML fallback. A deployed site needs its own routing configuration.
+- Sheet 11 runs Vitest and React Testing Library in jsdom. Playwright runs the keyboard checks in Chromium.
 - esbuild drives the browser validation harness. Use `npm install` and `npm run dev` in a Sheet 05 reference project to run it with Vite.
 - Study times are planning estimates. Mock API responses model selected cases for repeatable practice.
 - The PDF checker is a useful automated sanity check, not a substitute for opening the PDFs and reviewing them visually.
