@@ -164,6 +164,8 @@ def run_page(code, steps="", files=None, ignore="", react=False, spa=False):
             logs.append(page.inner_text(rest).replace("\n", " / "))
         elif cmd == "reload":
             page.reload()
+        elif cmd == "back":
+            page.go_back()
         elif cmd == "eval":
             logs.append(str(page.evaluate(rest)))
         else:

@@ -4,7 +4,7 @@ A small Python-based publishing pipeline for turning Markdown lesson files into 
 
 The idea is simple: **write the material in Markdown, run the build, and let the scripts handle layout, checks, PDFs, and ZIP packages.** You do not need to manually format each PDF.
 
-Student sheets 01 to 07 and their instructor keys are available in `dist/`. `STATUS.md` tracks the remaining sheets.
+Student sheets 01 to 08 and their instructor keys are available in `dist/`. `STATUS.md` tracks the remaining sheets.
 
 ## What it produces
 
@@ -39,7 +39,7 @@ Install the Python packages:
 ```bash
 python -m pip install reportlab pygments pdfplumber playwright
 python -m playwright install chromium
-npm install --no-save esbuild react@19.2.5 react-dom@19.2.5
+npm install --no-save esbuild react@19.2.5 react-dom@19.2.5 react-router@7.18.7
 ```
 
 Check that Python and Node are available:
@@ -259,6 +259,7 @@ Because this is a custom parser—not a full Markdown implementation—check exi
 - **The full curriculum is not finished.** See `STATUS.md` for the current checklist.
 - The parser supports a defined Markdown subset and custom syntax; it is not a universal Markdown-to-PDF converter.
 - Automated browser checks cover Chromium. They compare scripted outputs and interactions using local fixtures and the Sheet 04 mock server.
+- Sheet 08 uses React Router 7.18.7 in declarative mode. The browser harness tests deep-link reloads with an HTML fallback. A deployed site needs its own routing configuration.
 - esbuild drives the browser validation harness. Use `npm install` and `npm run dev` in a Sheet 05 reference project to run it with Vite.
 - Study times are planning estimates. Mock API responses model selected cases for repeatable practice.
 - The PDF checker is a useful automated sanity check, not a substitute for opening the PDFs and reviewing them visually.

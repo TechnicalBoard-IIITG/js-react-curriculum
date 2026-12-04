@@ -21,7 +21,7 @@ Legend: [x] done and validated, [ ] to do.
 - [x] 05 React Fundamentals and Components / [x] key and five reference applications
 - [x] 06 React State, Events, and Forms / [x] key and five reference applications
 - [x] 07 React Effects and API Integration / [x] key and five reference applications
-- [ ] 08 React Router and Multi-page Applications / [ ] key
+- [x] 08 React Router and Multi-page Applications / [x] key and five reference applications
 - [ ] 09 Folder Structure, Custom Hooks, and Clean Code (includes the worked multi-file clean-architecture example) / [ ] key
 - [ ] 10 State Management and Application Patterns / [ ] key
 - [ ] 11 Debugging, Testing, and Accessibility / [ ] key
@@ -39,3 +39,4 @@ Legend: [x] done and validated, [ ] to do.
 ## Tooling
 
 - Sheet 05 examples use React 19.2.5. The standalone reference projects use Vite 8.
+- Sheet 08 uses React Router 7.18.7. Navigation and deep-link reloads are browser-checked.
