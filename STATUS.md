@@ -3,7 +3,7 @@
 Legend: [x] done and validated, [ ] to do.
 
 ## Infrastructure
-- [x] Environment inspected (ReportLab 4.4, Pygments, pdfplumber, Node 22, esbuild, Chromium available; no network)
+- [x] Build checked on Windows with Node 24, esbuild, Playwright and Chromium (Microsoft Edge channel), using the original Liberation and DejaVu fonts
 - [x] Design system (fonts, palette per track, code theme, callouts, tables, diagrams)
 - [x] Parser, builder, TOC, bookmarks, running header and footer
 - [x] Code validator (syntax + execution + output comparison + structure)
@@ -18,7 +18,7 @@ Legend: [x] done and validated, [ ] to do.
 - [x] 02 Arrays, Objects, and Modern JavaScript / [x] key (reference modules for the 5 projects are tested inside the key)
 - [x] 03 DOM, Events, and Browser Storage / [x] key (every example page run in headless Chromium; reference apps emitted as runnable folders)
 - [x] 04 Asynchronous JavaScript and APIs / [x] key (all fetch examples run against the sheet's own mock-server.mjs; reference projects emitted as runnable folders with the shared toolkit)
-- [ ] 05 React Fundamentals and Components / [ ] key
+- [x] 05 React Fundamentals and Components / [x] key and five reference applications
 - [ ] 06 React State, Events, and Forms / [ ] key
 - [ ] 07 React Effects and API Integration / [ ] key
 - [ ] 08 React Router and Multi-page Applications / [ ] key
@@ -36,6 +36,6 @@ Legend: [x] done and validated, [ ] to do.
 6. `check_code.py` passes; `check_pdfs.py` passes; pages inspected visually
 7. Matching instructor key with executed outputs
 
-## Open decisions for the instructor
-- Confirm the template (design, depth, section format) from sheet 01 before sheets 02 to 12 are written.
-- Decide the React Router major version to pin (sheet 08) and the Vite/React versions (sheet 05); these should be verified against a real install.
+## Tooling
+
+- Sheet 05 examples use React 19.2.5. The standalone reference projects use Vite 8.

@@ -13,7 +13,7 @@ def idents(token):
     return [w for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", token) if len(w) > 2]
 
 def scan(path):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     out = []
     parts = re.split(r"(```[^\n]*\n.*?```\n)", text, flags=re.S)
     last, name = None, ""

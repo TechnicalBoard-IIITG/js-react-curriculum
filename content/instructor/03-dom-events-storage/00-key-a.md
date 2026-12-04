@@ -304,12 +304,16 @@ false
 
 #### C3. Show/hide password
 
-```html file="c3.html" page steps="fill #pw secret | check #show | eval document.getElementById('pw').type | eval document.getElementById('pw').value | click label | eval document.getElementById('pw').type"
+```html file="c3.html" page steps="fill #pw secret | check #show | eval document.getElementById('pw').type | eval document.getElementById('pw').value | click label:has(#show) | eval document.getElementById('pw').type"
 <!DOCTYPE html>
 <html lang="en">
   <body>
-    <input id="pw" type="password" />
-    <label><input id="show" type="checkbox" /> Show password</label>
+    <form>
+      <label>Username <input name="username" autocomplete="username" /></label>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" />
+      <label><input id="show" type="checkbox" /> Show password</label>
+    </form>
     <script>
       const pw = document.getElementById("pw");
       document.getElementById("show").addEventListener("change", (event) => {

@@ -406,5 +406,6 @@ def build_pdf(src, out_pdf):
         story.append(toc)
     story.extend(blocks_to_flowables(blocks, ctx))
     doc = Doc(str(out_pdf), meta, accent)
+    doc.invariant = True
     doc.multiBuild(story)
     return doc.page

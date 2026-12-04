@@ -11,11 +11,11 @@ import check_code as cc
 
 path = Path(sys.argv[1])
 # the mock server block may live in another file of the same sheet
-_sheet_text = "\n".join(f.read_text() for f in sorted(path.parent.glob("*.md")))
+_sheet_text = "\n".join(f.read_text(encoding="utf-8") for f in sorted(path.parent.glob("*.md")))
 _sib = ROOT / "content" / "student" / path.parent.name
 if "instructor" in str(path) and _sib.exists():
-    _sheet_text += "\n" + "\n".join(f.read_text() for f in sorted(_sib.glob("*.md")))
-text = path.read_text()
+    _sheet_text += "\n" + "\n".join(f.read_text(encoding="utf-8") for f in sorted(_sib.glob("*.md")))
+text = path.read_text(encoding="utf-8")
 _mock = re.search(r'```js file="mock-server\.mjs"[^\n]*\n((?:(?!```).)*)```', _sheet_text, re.S)
 MOCK_SRC = _mock.group(1) if _mock else None
 FENCE = re.compile(r"```(\w+)([^\n]*)\n(.*?)```\n", re.S)
@@ -39,10 +39,11 @@ def repl(m):
         out = out.rstrip("\n")
         print(f"--- {name} (node exit {rc})\n{out}" + (f"\nSTDERR: {err[:300]}" if rc else ""))
     elif lang == "html" and "page" in flags:
-        logs = cc.run_page(code, attrs.get("steps", ""), files, attrs.get("ignore", ""))
+        logs = cc.run_page(code, attrs.get("steps", ""), files, attrs.get("ignore", ""),
+                           "react" in flags)
         out = "\n".join(logs)
         print(f"--- {name} (page)\n{out}")
     else:
         return m.group(0)
     return head + code + mid + out + "\n" + end
-path.write_text(pat.sub(repl, text))
+path.write_text(pat.sub(repl, text), encoding="utf-8")

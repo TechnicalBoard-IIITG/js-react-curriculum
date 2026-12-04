@@ -3,6 +3,7 @@
 One place for fonts, colors and paragraph styles so every sheet looks the same.
 """
 import re
+import os
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -10,8 +11,9 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-LIB = "/usr/share/fonts/truetype/liberation/"
-DJ = "/usr/share/fonts/truetype/dejavu/"
+FONT_ROOT = os.environ.get("CURRICULUM_FONT_ROOT", "/usr/share/fonts/truetype")
+LIB = os.path.join(FONT_ROOT, "liberation", "")
+DJ = os.path.join(FONT_ROOT, "dejavu", "")
 
 _fonts = {
     "Sans": LIB + "LiberationSans-Regular.ttf",

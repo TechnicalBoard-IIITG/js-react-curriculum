@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+node_modules/
+/dist/instructor/README.md
+/dist/instructor/reference-implementations/
+/dist/curriculum-build-system-source.zip

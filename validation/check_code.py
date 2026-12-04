@@ -12,6 +12,8 @@
 Usage: python3 validation/check_code.py [dir ...]   (default: all content dirs)
 """
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,7 +24,9 @@ sys.path.insert(0, str(ROOT))
 from engine.parser import load_source, parse_blocks, parse_front_matter  # noqa: E402
 from engine import theme  # noqa: E402
 
-ESBUILD = "/home/claude/.npm-global/lib/node_modules/tsx/node_modules/esbuild/bin/esbuild"
+ESBUILD = os.environ.get("CURRICULUM_ESBUILD") or shutil.which("esbuild") or (
+    "/home/claude/.npm-global/lib/node_modules/tsx/node_modules/esbuild/bin/esbuild"
+)
 MAX_NUM, MAX_PLAIN = 88, 92
 
 PROJECT_FIELDS = ["objective", "problem statement", "required features", "technical constraints",
@@ -41,7 +45,7 @@ def walk(blocks):
 
 def esbuild_ok(code, loader="jsx"):
     r = subprocess.run([ESBUILD, f"--loader={loader}", "--log-level=error"],
-                       input=code, capture_output=True, text=True)
+                       input=code, capture_output=True, encoding="utf-8")
     return r.returncode == 0, r.stderr.strip().split("\n")[0:3]
 
 
@@ -49,12 +53,15 @@ def run_node(code, files=None):
     with tempfile.TemporaryDirectory() as d:
         for name, text in (files or {}).items():
             if name.endswith((".js", ".mjs")):
-                (Path(d) / name).write_text(text)
+                target = Path(d) / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text, encoding="utf-8")
         if files:
             (Path(d) / "package.json").write_text('{"type": "module"}')
         p = Path(d) / "snippet.mjs"
-        p.write_text(code)
-        r = subprocess.run(["node", str(p)], capture_output=True, text=True, timeout=15, cwd=d)
+        p.write_text(code, encoding="utf-8")
+        r = subprocess.run(["node", str(p)], capture_output=True, encoding="utf-8",
+                           timeout=15, cwd=d)
     return r.returncode, r.stdout, r.stderr
 
 
@@ -62,13 +69,33 @@ def run_node(code, files=None):
 _PW = {}
 
 
-def run_page(code, steps="", files=None, ignore=""):
+def bundle_react(files):
+    with tempfile.TemporaryDirectory() as directory:
+        project = Path(directory)
+        for name, source in files.items():
+            target = project / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(source, encoding="utf-8")
+        result = subprocess.run(
+            [ESBUILD, "src/main.jsx", "--bundle", "--jsx=automatic", "--format=esm",
+             "--loader:.svg=dataurl", "--loader:.png=dataurl", "--loader:.jpg=dataurl",
+             "--outfile=build/main.js", "--log-level=error"],
+            cwd=project, capture_output=True, encoding="utf-8", timeout=20,
+        )
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip())
+        return {file.name: file.read_text(encoding="utf-8")
+                for file in (project / "build").iterdir()}
+
+
+def run_page(code, steps="", files=None, ignore="", react=False):
     """Load an HTML page in headless Chromium, perform scripted steps, return log lines.
     steps: 'click SEL | fill SEL text | press SEL Key | wait 50 | print SEL | reload'."""
     from playwright.sync_api import sync_playwright
     if "browser" not in _PW:
         _PW["ctx"] = sync_playwright().start()
-        _PW["browser"] = _PW["ctx"].chromium.launch()
+        _PW["browser"] = _PW["ctx"].chromium.launch(
+            channel=os.environ.get("CURRICULUM_BROWSER_CHANNEL"))
     page = _PW["browser"].new_context().new_page()
     logs = []
     page.on("console", lambda m: logs.append(m.text))
@@ -76,11 +103,21 @@ def run_page(code, steps="", files=None, ignore=""):
     import http.server
     import threading
     served = dict(files or {})
+    if react:
+        built = bundle_react(served)
+        served["src/main.jsx"] = built["main.js"]
+        if "main.css" in built:
+            served["main.css"] = built["main.css"]
+            code = code.replace("</head>", '<link rel="stylesheet" href="/main.css"></head>')
     served["index.html"] = code
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
             name = self.path.split("?")[0].lstrip("/") or "index.html"
+            if name == "favicon.ico" and name not in served:
+                self.send_response(204)
+                self.end_headers()
+                return
             if name not in served:
                 self.send_response(404)
                 self.end_headers()
@@ -100,9 +137,7 @@ def run_page(code, steps="", files=None, ignore=""):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     origin = f"http://127.0.0.1:{server.server_address[1]}"
-    page.goto(origin + "/index.html")
-    page.wait_for_timeout(60)
-    for raw in [x.strip() for x in steps.split("|") if x.strip()]:
+    def perform(raw):
         cmd, _, rest = raw.partition(" ")
         if cmd == "click":
             page.click(rest)
@@ -128,9 +163,18 @@ def run_page(code, steps="", files=None, ignore=""):
         else:
             raise ValueError(f"unknown step {raw!r}")
         page.wait_for_timeout(40)
-    page.context.close()
-    server.shutdown()
     drop = [x for x in ignore.split(";") if x]
+    if react:
+        drop.append("Download the React DevTools")
+    try:
+        page.goto(origin + "/index.html")
+        page.wait_for_timeout(60)
+        for raw in [part.strip() for part in steps.split("|") if part.strip()]:
+            perform(raw)
+    finally:
+        page.context.close()
+        server.shutdown()
+        server.server_close()
     return [l for l in logs if not any(x in l for x in drop)]
 
 
@@ -145,8 +189,8 @@ def ensure_mock(source):
     if "proc" not in _MOCK:
         d = tempfile.mkdtemp()
         path = Path(d) / "mock-server.mjs"
-        path.write_text(source)
-        env = dict(__import__("os").environ, PORT="3001")
+        path.write_text(source, encoding="utf-8")
+        env = dict(os.environ, PORT="3001")
         _MOCK["proc"] = subprocess.Popen(["node", str(path)], env=env,
                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         atexit.register(_MOCK["proc"].kill)
@@ -266,7 +310,7 @@ def check_dir(path):
                     ensure_mock(mock_src)
                 logs = run_page(code, b["attrs"].get("steps", ""),
                                 merged_bundle(bundles, b["attrs"].get("bundle")),
-                                b["attrs"].get("ignore", ""))
+                                b["attrs"].get("ignore", ""), "react" in flags)
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{where}: page run failed: {str(e).splitlines()[0]}")
                 continue

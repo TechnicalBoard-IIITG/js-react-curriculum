@@ -4,7 +4,7 @@ A small Python-based publishing pipeline for turning Markdown lesson files into 
 
 The idea is simple: **write the material in Markdown, run the build, and let the scripts handle layout, checks, PDFs, and ZIP packages.** You do not need to manually format each PDF.
 
-> **Project status:** the build engine, design system, validators, and packaging workflow are implemented. Student sheets 01 and 02 and their available instructor keys are present. Sheets 03–12 are planned but have not been written yet, so a successful build does not mean the entire 12-sheet curriculum exists.
+Student sheets 01 to 05 and their instructor keys are available in `dist/`. `STATUS.md` tracks the remaining sheets.
 
 ## What it produces
 
@@ -29,15 +29,17 @@ The exact files depend on which source folders exist. Student PDFs contain assig
 ## Requirements
 
 - Python 3.10 or newer
-- Python packages: `reportlab`, `pygments`, and `pdfplumber`
+- Python packages: `reportlab`, `pygments`, `pdfplumber`, and `playwright`
 - Node.js 18 or newer, for running JavaScript examples
-- `esbuild`, used by the JavaScript/JSX syntax validator
+- `esbuild`, React 19.2.5, and React DOM 19.2.5 for validation
 - Fonts used by the PDF theme (Liberation Sans/Serif and DejaVu Sans Mono/Sans)
 
 Install the Python packages:
 
 ```bash
-python -m pip install reportlab pygments pdfplumber
+python -m pip install reportlab pygments pdfplumber playwright
+python -m playwright install chromium
+npm install --no-save esbuild react@19.2.5 react-dom@19.2.5
 ```
 
 Check that Python and Node are available:
@@ -48,9 +50,12 @@ node --version
 npm --version
 ```
 
-### Windows note
+### Build environment
 
-The project was originally configured in a Linux build environment. `engine/theme.py` uses Linux font paths under `/usr/share/fonts/`, and `validation/check_code.py` currently contains a hard-coded Linux path to the `esbuild` executable. On Windows, install the required fonts and update those paths to locations on your machine (or change the validator to resolve `esbuild` through `PATH`) before expecting the complete build to work. The rest of the commands below assume the dependencies and paths have been configured.
+- Set `CURRICULUM_FONT_ROOT` to a folder containing the `liberation` and `dejavu` font directories. The Linux default is `/usr/share/fonts/truetype`.
+- Put `esbuild` on `PATH` or set `CURRICULUM_ESBUILD` to the executable. A local npm installation on x64 Windows provides `node_modules/@esbuild/win32-x64/esbuild.exe`.
+- Set `NODE_PATH` to the absolute path to the npm `node_modules` directory so esbuild can resolve dependencies from temporary sample folders.
+- Playwright uses its Chromium build by default. Set `CURRICULUM_BROWSER_CHANNEL=msedge` to use an installed Microsoft Edge browser in headless mode.
 
 ## Quick start
 
@@ -195,7 +200,7 @@ Fenced code blocks can include attributes such as `file="example.js"` and flags 
 - `nocheck` — skip the applicable code-validation steps for that block. Use sparingly and deliberately.
 - `bad`, `good`, and `throws` — presentation/validation flags used by the curriculum engine for examples with different intent. Check existing source examples before using them.
 
-JavaScript/JSX syntax is checked with `esbuild`; executable `run` examples are run in Node. Browser-only examples (for example, code relying on `document` or `localStorage`) cannot run in Node as written. React examples are not fully runtime-tested by this pipeline and should be tested in a real Vite/React project before release.
+The validator uses esbuild to check JavaScript and JSX, Node for `run` blocks and headless Chromium for `html page` blocks. React page examples use `page react` and a bundle containing `src/main.jsx`. Instructor bundles can supply their own Vite `package.json`. The emitter skips bundles marked `noemit`.
 
 ### Output blocks
 
@@ -253,10 +258,9 @@ Because this is a custom parser—not a full Markdown implementation—check exi
 
 - **The full curriculum is not finished.** See `STATUS.md` for the current checklist.
 - The parser supports a defined Markdown subset and custom syntax; it is not a universal Markdown-to-PDF converter.
-- `check_code.py` currently uses a hard-coded `esbuild` path that must be changed for most machines, especially Windows.
-- `engine/theme.py` uses Linux font paths. Update them if the fonts live elsewhere on your system.
-- Browser-only code cannot be executed by the Node-based validator.
-- React examples are syntax-checked but are not fully run through a real React environment by this build pipeline. Test them in Vite before release.
+- Automated browser checks cover Chromium. They compare scripted outputs and interactions using local fixtures and the Sheet 04 mock server.
+- esbuild drives the browser validation harness. Use `npm install` and `npm run dev` in a Sheet 05 reference project to run it with Vite.
+- Study times are planning estimates. Mock API responses model selected cases for repeatable practice.
 - The PDF checker is a useful automated sanity check, not a substitute for opening the PDFs and reviewing them visually.
 - Output from some runtime errors can differ between Node versions, so avoid depending on exact engine-specific error text.
 

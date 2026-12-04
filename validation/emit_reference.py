@@ -22,13 +22,20 @@ def emit(src, out, only_flag="emit", name_attr="file"):
     for b in walk(parse_blocks(body)):
         if b["t"] == "code" and only_flag in b["flags"] and name_attr in b["attrs"]:
             code = b["code"].split("// --- self-test ---")[0].rstrip() + "\n"
-            (out / b["attrs"][name_attr]).write_text(code)
+            target = out / b["attrs"][name_attr]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(code, encoding="utf-8")
             n += 1
-        elif b["t"] == "code" and "bundle" in b["attrs"] and "file" in b["attrs"]:
+        elif (b["t"] == "code" and "bundle" in b["attrs"] and "file" in b["attrs"]
+              and "noemit" not in b["flags"]):
             folder = out / b["attrs"]["bundle"].split(",")[0].strip()
             folder.mkdir(parents=True, exist_ok=True)
-            (folder / b["attrs"]["file"]).write_text(b["code"].rstrip() + "\n")
-            (folder / "package.json").write_text('{"type": "module"}\n')
+            target = folder / b["attrs"]["file"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(b["code"].rstrip() + "\n", encoding="utf-8")
+            package = folder / "package.json"
+            if not package.exists():
+                package.write_text('{"type": "module"}\n', encoding="utf-8")
             n += 1
     return n
 
@@ -50,11 +57,11 @@ def emit_shared(student_dir, out):
             mock = b["code"].rstrip() + "\n"
     count = 0
     if mock:
-        (out / "mock-server.mjs").write_text(mock)
+        (out / "mock-server.mjs").write_text(mock, encoding="utf-8")
         count += 1
     for folder in [p for p in out.iterdir() if p.is_dir()]:
         for name, code in shared.items():
-            (folder / name).write_text(code)
+            (folder / name).write_text(code, encoding="utf-8")
             count += 1
     return count
 
@@ -66,7 +73,8 @@ if __name__ == "__main__":
         _, body = parse_front_matter(text)
         for b in walk(parse_blocks(body)):
             if b["t"] == "code" and b["attrs"].get("file") == "ask.mjs":
-                (Path(sys.argv[2]) / "ask.mjs").write_text(b["code"] + "\n"); n += 1
+                (Path(sys.argv[2]) / "ask.mjs").write_text(b["code"] + "\n", encoding="utf-8")
+                n += 1
     if len(sys.argv) > 3 and any(p.is_dir() for p in Path(sys.argv[2]).iterdir()):
         n += emit_shared(Path(sys.argv[3]), Path(sys.argv[2]))
     print(f"emitted {n} files to {sys.argv[2]}")
