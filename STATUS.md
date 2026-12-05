@@ -25,7 +25,7 @@ Legend: [x] done and validated, [ ] to do.
 - [x] 09 Folder Structure, Custom Hooks, and Clean Code (includes the worked multi-file clean-architecture example) / [x] key and five reference applications
 - [x] 10 State Management and Application Patterns / [x] key and five reference applications
 - [x] 11 Debugging, Testing, and Accessibility / [x] key and five reference applications
-- [ ] 12 Git, Deployment, and Independent Projects / [ ] key
+- [x] 12 Git, Deployment, and Independent Projects / [x] key and five runnable references
 
 ## Per-sheet definition of done
 1. Front matter, study guide with workload table, learning objectives
@@ -41,3 +41,4 @@ Legend: [x] done and validated, [ ] to do.
 - Sheet 05 examples use React 19.2.5. The standalone reference projects use Vite 8.
 - Sheet 08 uses React Router 7.18.7. Navigation and deep-link reloads are browser-checked.
 - Sheet 11 tests use Vitest 5.1.2 and React Testing Library 16.3.3, with browser checks for keyboard interaction.
+- Sheet 12 exercises run against temporary Git repositories. A local browser check verifies the Vite build under a subpath; the sample hosted workflow is supplied for learner repositories.

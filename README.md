@@ -4,7 +4,7 @@ A small Python-based publishing pipeline for turning Markdown lesson files into 
 
 The idea is simple: **write the material in Markdown, run the build, and let the scripts handle layout, checks, PDFs, and ZIP packages.** You do not need to manually format each PDF.
 
-Student sheets 01 to 11 and their instructor keys are available in `dist/`. `STATUS.md` tracks the remaining sheets.
+All twelve student sheets and their instructor keys are available in `dist/`. Start with the [curriculum index](dist/student/00-curriculum-index.pdf). Download the [student package](dist/student-materials.zip) or the [instructor package](dist/instructor-materials.zip).
 
 ## What it produces
 
@@ -24,7 +24,13 @@ dist/
 └── instructor-materials.zip
 ```
 
-The exact files depend on which source folders exist. Student PDFs contain assignments, hints, and acceptance criteria—not the solutions. Instructor materials contain answer keys and generated reference implementations. **Do not distribute the instructor ZIP to students.**
+The student ZIP contains the index and twelve handouts. The instructor ZIP contains the twelve answer keys, generated reference implementations, and this README. Share the student ZIP with learners and reserve the instructor ZIP for staff.
+
+## Running the reference implementations
+
+- For a standalone `.mjs` exercise or demo, use `node filename.mjs`. The answer key includes the companion test code when the exported module contains only reusable functions.
+- For a browser-only folder with an `index.html`, use an HTTP server from that folder. Sheet 04 folders also include a local `mock-server.mjs` for network exercises.
+- For a Vite project, run `npm install` and `npm run dev` from the folder with `package.json`. Run `npm run build` followed by `npm run preview` for a local production check. For a Testing Library reference with a `test` script, run `npm install` and `npm test`.
 
 ## Requirements
 
@@ -257,12 +263,12 @@ Because this is a custom parser—not a full Markdown implementation—check exi
 
 ## Known limitations and gotchas
 
-- **The full curriculum is not finished.** See `STATUS.md` for the current checklist.
 - The parser supports a defined Markdown subset and custom syntax; it is not a universal Markdown-to-PDF converter.
 - Automated browser checks cover Chromium. They compare scripted outputs and interactions using local fixtures and the Sheet 04 mock server.
 - Sheet 08 uses React Router 7.18.7 in declarative mode. The browser harness tests deep-link reloads with an HTML fallback. A deployed site needs its own routing configuration.
 - Sheet 11 runs Vitest and React Testing Library in jsdom. Playwright runs the keyboard checks in Chromium.
-- esbuild drives the browser validation harness. Use `npm install` and `npm run dev` in a Sheet 05 reference project to run it with Vite.
+- esbuild drives the browser validation harness. The Vite reference projects were also compiled for production, with representative production smoke checks for asset subpaths, routes, and fixture requests.
+- Sheet 12 Git commands ran in temporary local repositories. The sample GitHub Pages workflow was checked as YAML. Hosted deployment and screen-reader audits are separate learner checks.
 - Study times are planning estimates. Mock API responses model selected cases for repeatable practice.
 - The PDF checker is a useful automated sanity check, not a substitute for opening the PDFs and reviewing them visually.
 - Output from some runtime errors can differ between Node versions, so avoid depending on exact engine-specific error text.
